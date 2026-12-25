@@ -19,9 +19,16 @@ object CodexPromptSummary {
         }?.joinToString(" ")?.normalize()?.takeIf(String::isNotEmpty)
     }
 
+    /** The prompt as the person wrote it, or null when Codex itself injected it. */
+    fun meaningfulPrompt(prompt: String): String? {
+        if (isInjectedContext(prompt)) return null
+        return prompt.replace(IMAGE_PLACEHOLDER, " ").normalize().takeIf(String::isNotEmpty)
+    }
+
     fun isInjectedContext(prompt: String): Boolean {
         val normalized = prompt.trim().lowercase()
-        return normalized.startsWith("# agents.md instructions") ||
+        return INJECTED_PREFIXES.any(normalized::startsWith) ||
+            normalized.startsWith("# agents.md instructions") ||
             normalized.startsWith("# claude.md instructions") ||
             normalized.startsWith("# gemini.md instructions") ||
             normalized.contains("<environment_context>") ||
@@ -40,5 +47,7 @@ object CodexPromptSummary {
         ?.asString
 
     private val WHITESPACE = Regex("\\s+")
+    private val IMAGE_PLACEHOLDER = Regex("<image\\b[^>]*>\\s*</image>|\\[Image #\\d+]", RegexOption.IGNORE_CASE)
+    private val INJECTED_PREFIXES = listOf("<turn_aborted", "<skill>", "<codex_internal_context")
     private const val MAX_TITLE_LENGTH = 100
 }

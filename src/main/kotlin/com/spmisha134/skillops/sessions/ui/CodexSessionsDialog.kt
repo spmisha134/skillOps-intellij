@@ -181,6 +181,7 @@ class CodexSessionsDialog(
 
     private fun formatDetails(session: CodexSession): String = buildString {
         appendLine("Title: ${session.title ?: "(No task summary recorded)"}")
+        SessionForkLabel.detail(session.resumeTarget)?.let(::appendLine)
         if (session.userPrompts.isNotEmpty()) {
             appendLine()
             appendLine("Prompts:")
@@ -268,7 +269,7 @@ class CodexSessionsDialog(
                 0 -> DATE_FORMAT.format(Instant.ofEpochMilli(session.lastModifiedMs).atZone(ZoneId.systemDefault()))
                 1 -> sourceProjectName(session.resumeTarget.workingDirectory)
                 2 -> session.resumeTarget.sessionId.take(8)
-                3 -> session.title ?: "(No task summary)"
+                3 -> SessionForkLabel.prefix(session.resumeTarget) + (session.title ?: "(No task summary)")
                 4 -> session.skillNames.joinToString().ifBlank { "No skill" }
                 else -> session.totalTokens?.let { "%,d".format(it) } ?: "—"
             }
@@ -281,6 +282,7 @@ class CodexSessionsDialog(
             sessions = if (normalized.isEmpty()) allSessions else allSessions.filter { session ->
                 listOfNotNull(
                     session.resumeTarget.sessionId,
+                    session.resumeTarget.forkedFromSessionId,
                     session.resumeTarget.workingDirectory?.toString(),
                     session.title,
                     session.userPrompts.joinToString(" "),

@@ -1,5 +1,7 @@
 package com.spmisha134.skillops.sessions.ui
 
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.ui.DialogWrapper
@@ -23,7 +25,8 @@ class NewCodexSessionDialog(
     private val project: Project,
     private val projectRoot: Path,
     private val launcher: CodexSessionTerminalLauncher = CodexSessionTerminalLauncher(),
-    private val modelCatalog: CodexModelCatalog = CodexModelCatalog.fallback(),
+    private var modelCatalog: CodexModelCatalog = CodexModelCatalog.fallback(),
+    catalogLoader: (() -> CodexModelCatalog)? = null,
 ) : DialogWrapper(project) {
     private val modelName = SessionModelOptions.comboBox(
         SessionModelOptions.options(modelCatalog.modelNames),
@@ -42,6 +45,24 @@ class NewCodexSessionDialog(
         title = "New Codex Session"
         setOKButtonText("Start New Session")
         init()
+        refreshPreview()
+        if (catalogLoader != null) loadCatalogInBackground(catalogLoader)
+    }
+
+    private fun loadCatalogInBackground(loader: () -> CodexModelCatalog) {
+        ApplicationManager.getApplication().executeOnPooledThread {
+            val loaded = loader()
+            ApplicationManager.getApplication().invokeLater({
+                if (!isDisposed) applyCatalog(loaded)
+            }, ModalityState.any())
+        }
+    }
+
+    private fun applyCatalog(catalog: CodexModelCatalog) {
+        val typed = SessionModelOptions.selectedModel(modelName)
+        modelCatalog = catalog
+        modelName.model = javax.swing.DefaultComboBoxModel(SessionModelOptions.options(catalog.modelNames))
+        modelName.selectedItem = typed ?: SessionModelOptions.DEFAULT_MODEL_OPTION
         refreshPreview()
     }
 

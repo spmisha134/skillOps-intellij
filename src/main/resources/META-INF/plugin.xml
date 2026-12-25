@@ -32,6 +32,8 @@
                text="SkillOps"
                popup="true">
             <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <!-- Same SkillOps menu on project-view right-click, so both entry points match. -->
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
         </group>
         <group id="com.spmisha134.skillops.CodexGroup" text="Codex" popup="true">
             <add-to-group group-id="com.spmisha134.skillops.ToolsGroup" anchor="last"/>
@@ -84,7 +86,6 @@
                 description="Create a new Codex skill under .agents/skills."
                 icon="com.spmisha134.skillops.ui.icons.SkillOpsIcons.ACTION">
             <add-to-group group-id="NewGroup" anchor="last"/>
-            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
             <add-to-group group-id="com.spmisha134.skillops.CodexGroup" anchor="last"/>
         </action>
         <action id="com.spmisha134.skillops.CreateClaudeSkill"
@@ -103,10 +104,12 @@
         </action>
         <action id="com.spmisha134.skillops.ValidateSkillOps"
                 class="com.spmisha134.skillops.actions.ValidateSkillAction"
-                text="Validate SkillOps"
-                description="Validate a Codex skill folder."
+                text="Validate Skills"
+                description="Validate the selected Codex skill folder, or every skill under .agents/skills."
                 icon="com.spmisha134.skillops.ui.icons.SkillOpsIcons.ACTION">
-            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+            <add-to-group group-id="com.spmisha134.skillops.CodexGroup"
+                          anchor="after"
+                          relative-to-action="com.spmisha134.skillops.NewSkillOps"/>
         </action>
         <action id="com.spmisha134.skillops.ShowRunInsights"
                 class="com.spmisha134.skillops.actions.ShowRunInsightsAction"

@@ -211,10 +211,10 @@ The action must not run when there is no open project.
 
 ### 7.2 Validate skill action
 
-The plugin must add an IntelliJ project-view context menu action:
+The plugin must add a validation action under the `SkillOps` menu, which appears both in `Tools` and in the project-view context menu:
 
 ```text
-Validate SkillOps
+SkillOps → Codex → Validate Skills
 ```
 
 The action must be available when the selected folder is either:
@@ -499,7 +499,7 @@ The first complete version is done when:
 
 - `./gradlew runIde` starts the sandbox IDE
 - `SkillOps` appears in the project-view New menu
-- `Validate SkillOps` appears for skill folders
+- `SkillOps → Codex → Validate Skills` appears for skill folders
 - a skill is generated under `.agents/skills/<skill-name>/`
 - `SKILL.md` is generated and small
 - required reference files are generated

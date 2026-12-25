@@ -40,10 +40,10 @@ intellijPlatform {
         """.trimIndent()
         changeNotes = """
             <ul>
-                <li>Validate recorded Claude session IDs before using Resume, Fork, or Run Insights to launch a session.</li>
-                <li>Start, resume, and fork Codex and Claude Code sessions from IntelliJ with model and permission options and a command preview.</li>
-                <li>Browse and search saved Codex and Claude Code memories in a read-only explorer.</li>
-                <li>Inspect native Codex, Claude Code, and Gemini CLI settings, and review default-model changes, routine command approvals, and safety rules before applying them.</li>
+                <li>Open new Codex and Claude Code sessions immediately, without scanning past sessions first.</li>
+                <li>Right-click in the Project view to open the same SkillOps menu as Tools → SkillOps. Validate Skills is now under SkillOps → Codex.</li>
+                <li>Resume and fork forked Codex sessions by their own ID. Forks are labelled "Fork of …", and Codex subagent sessions are hidden.</li>
+                <li>Session titles and tasks no longer include text added by Codex or Claude Code, such as interruption notices, skill files, and system reminders.</li>
             </ul>
         """.trimIndent()
 

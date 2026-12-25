@@ -38,6 +38,7 @@ class CodexSessionService(
         val warnings = scanResult.warnings.toMutableList()
         var unrelated = 0
         var missingMetadata = 0
+        var subagents = 0
 
         val sessions = scanResult.files.mapIndexedNotNull { index, file ->
             progress.checkCanceled()
@@ -58,6 +59,10 @@ class CodexSessionService(
                 missingMetadata++
                 return@mapIndexedNotNull null
             }
+            if (metadata.isSubagent) {
+                subagents++
+                return@mapIndexedNotNull null
+            }
             CodexSession(
                 resumeTarget = metadata.toResumeTarget(),
                 title = metadata.title,
@@ -72,6 +77,7 @@ class CodexSessionService(
         if (restrictToProject && unrelated > 0) {
             warnings += "Ignored $unrelated Codex session(s) belonging to other projects."
         }
+        if (subagents > 0) warnings += "Hid $subagents Codex subagent session(s); open their parent session instead."
         if (missingMetadata > 0) warnings += "Ignored $missingMetadata Codex session(s) without a resumable session ID."
         return CodexSessionsResult(sessions, warnings.distinct())
     }

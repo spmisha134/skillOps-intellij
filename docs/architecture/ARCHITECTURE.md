@@ -481,11 +481,13 @@ The plugin integrates through:
 - write actions for file creation
 - notification/message APIs
 
-Action names:
+Menu entry points (one `SkillOps` group, shown in both places, so they stay identical):
 
 ```text
-SkillOps
-Validate SkillOps
+Tools → SkillOps → Codex | Claude | Gemini | Copy Skills
+Project view right-click → SkillOps → (same as Tools → SkillOps)
+New → Create Skill                     (Codex shortcut)
+SkillOps → Codex → Validate Skills
 ```
 
 ## 11. Error handling

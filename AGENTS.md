@@ -41,6 +41,7 @@ The plugin is local-first and deterministic. It does not call OpenAI APIs, remot
 | Generated templates | `src/main/resources/templates/generated-skill/` |
 | Validation rules | `src/main/kotlin/com/spmisha134/skillops/validator/rules/` |
 | Product behavior | `docs/product/PRODUCT_REQUIREMENTS.md` |
+| Menus and action registration | `src/main/resources/META-INF/plugin.xml` (see [Menu Registration](#menu-registration)) |
 
 ## Module Structure
 
@@ -107,6 +108,27 @@ Current examples to follow:
 - `copy/` separates discovery, conversion, I/O, and validation.
 - `insights/` separates provider logic, parsing, run models, usage, presentation, settings, and UI.
 - `sessions/` separates models, discovery, services, terminal integration, and UI.
+
+## Menu Registration
+
+SkillOps has one menu, the `com.spmisha134.skillops.ToolsGroup` group (`SkillOps`), shown in two places:
+
+- `Tools → SkillOps`
+- the Project view right-click menu, as `SkillOps`
+
+Both places show the same group, so they must stay identical. When you add, remove, rename, or move a menu item:
+
+- Register the action under `ToolsGroup` or one of its submenus (`CodexGroup`, `ClaudeGroup`, `GeminiGroup`, and their `Sessions` groups). Never add a SkillOps action directly to `ToolsMenu` or `ProjectViewPopupMenu`; that makes the two places differ.
+- The only entry outside the SkillOps group is the Codex `Create Skill` shortcut in `NewGroup` (`New → Create Skill`). Do not add other entries outside the group unless a spec requires it.
+- In the same change, update every place that names the menu path:
+  - `README.md`
+  - `docs/product/PRODUCT_REQUIREMENTS.md`
+  - `docs/architecture/ARCHITECTURE.md`, the menu entry points
+  - `docs/development/SPECS_INSIGHTS.md`, both the status table and the manual checklist
+  - the smoke test in `docs/development/RUNBOOK.md`
+  - `docs/images/skillops-tools-menu.png`, if the change makes the screenshot out of date (say so if you cannot retake it)
+- Record the menu change under the next version in `CHANGELOG.md` and `docs/development/RELEASE_NOTES_<version>.md`. Update `changeNotes` in `build.gradle.kts` when that version is prepared.
+- Before finishing, search the repository for the old item name or path, leaving only historical specs and plans under `docs/specs/` and `docs/development/IMPLEMENTATION_PLAN.md`. Then check both `Tools → SkillOps` and the right-click `SkillOps` menu in `./gradlew runIde`, or say that this manual check is still needed.
 
 ## Build and Validation
 

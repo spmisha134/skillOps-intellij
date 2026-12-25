@@ -61,16 +61,22 @@ class ClaudeStreamingAccumulator(
             }
         }
         payload.get("attributionSkill")?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString?.let(attributedSkills::add)
-        if (payload.get("type")?.asString == "user" && payload.get("isMeta")?.asBoolean != true && payload.get("isSidechain")?.asBoolean != true) {
+        if (payload.get("type")?.asString == "user" && !payload.flag("isMeta") && !payload.flag("isSidechain") && !payload.flag("isCompactSummary")) {
             val content = payload.getAsJsonObject("message")?.get("content")
-            val userText = when {
-                content?.isJsonPrimitive == true && content.asJsonPrimitive.isString -> content.asString
+            val blocks = when {
+                content?.isJsonPrimitive == true && content.asJsonPrimitive.isString -> listOf(content.asString)
                 content?.isJsonArray == true -> content.asJsonArray.mapNotNull { block ->
                     block.takeIf { it.isJsonObject }?.asJsonObject?.get("text")?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString
-                }.joinToString("\n")
-                else -> null
-            }?.trim()?.takeIf(String::isNotEmpty)
-            if (userText != null && !isSynthetic(userText)) {
+                }
+                else -> emptyList()
+            }
+            // Reminders can share a message with the person's own text: drop them, keep the rest.
+            val userText = blocks
+                .map { it.replace(SYSTEM_REMINDER, "").replace(PASTED_CONTENT_TAG, "").trim() }
+                .filter { it.isNotEmpty() && !isSynthetic(it) }
+                .joinToString("\n")
+                .takeIf(String::isNotEmpty)
+            if (userText != null) {
                 invocation = userText
                 val lowerText = userText.lowercase()
                 fallbackMatches.keys.forEach { skill ->
@@ -128,14 +134,22 @@ class ClaudeStreamingAccumulator(
     fun counts(): Pair<Int, Int> = searchCount to toolCallCount
     fun lastActivityMs(): Long? = latestEventTimestampMs
     fun resumeTarget(fileName: String): SessionResumeTarget? {
-        val id = sessionId?.takeIf(ClaudeSessionId::isValid)
-            ?: fileName.removeSuffix(".jsonl").takeIf(ClaudeSessionId::isValid)
-            ?: return null
-        return SessionResumeTarget(id, workingDirectory, modelName)
+        // `claude --resume` looks a session up by its transcript file name. A transcript can start
+        // with messages copied from another session (a fork, for one) that keep that session's id;
+        // Claude does not record which, so it is reported as a continuation, not as a fork.
+        val fileId = fileName.removeSuffix(".jsonl").takeIf(ClaudeSessionId::isValid)
+        val recordedId = sessionId?.takeIf(ClaudeSessionId::isValid)
+        val id = fileId ?: recordedId ?: return null
+        val continuedFrom = recordedId?.takeIf { fileId != null && !it.equals(fileId, ignoreCase = true) }
+        return SessionResumeTarget(id, workingDirectory, modelName, continuedFromSessionId = continuedFrom)
     }
 
     private fun isSynthetic(text: String): Boolean = CONTROL_TAGS.any { text.contains("<$it", ignoreCase = true) } ||
-        text.equals("[Request interrupted by user for tool use]", ignoreCase = true)
+        text.startsWith("[Request interrupted by user", ignoreCase = true) ||
+        text.startsWith("This session is being continued from a previous conversation", ignoreCase = true)
+
+    private fun com.google.gson.JsonObject.flag(name: String): Boolean =
+        get(name)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean == true
 
     private data class Usage(val input: Long, val output: Long, val cacheRead: Long, val cacheCreation: Long)
 
@@ -144,6 +158,12 @@ class ClaudeStreamingAccumulator(
     companion object {
         private val TOOL_USE = Regex("\"type\"\\s*:\\s*\"tool_use\"")
         private val SEARCH_TOOL = Regex("\"name\"\\s*:\\s*\"(?:Grep|Glob|WebSearch|WebFetch)\"", RegexOption.IGNORE_CASE)
-        private val CONTROL_TAGS = listOf("local-command-caveat", "local-command-stdout", "local-command-stderr", "command-name", "command-message", "command-args")
+        private val CONTROL_TAGS = listOf(
+            "local-command-caveat", "local-command-stdout", "local-command-stderr",
+            "command-name", "command-message", "command-args",
+            "system-reminder", "task-notification", "bash-input", "bash-stdout", "bash-stderr",
+        )
+        private val SYSTEM_REMINDER = Regex("<system-reminder>.*?</system-reminder>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+        private val PASTED_CONTENT_TAG = Regex("</?pasted_content\\b[^>]*>", RegexOption.IGNORE_CASE)
     }
 }

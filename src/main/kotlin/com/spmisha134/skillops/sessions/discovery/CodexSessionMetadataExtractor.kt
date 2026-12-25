@@ -9,6 +9,7 @@ import java.util.UUID
 
 class CodexSessionMetadataExtractor {
     fun extract(events: List<RawInsightEvent>, fileName: String): CodexSessionMetadata? {
+        // First session_meta is this rollout's own; a fork repeats its parent's after it.
         val sessionMeta = events.firstOrNull { it.type == "session_meta" }?.payload?.getAsJsonObject("payload")
         val sessionId = sessionMeta.string("id")?.takeIf(::isUuid)
             ?: FILE_SESSION_ID.find(fileName)?.groupValues?.get(1)?.takeIf(::isUuid)
@@ -18,6 +19,8 @@ class CodexSessionMetadataExtractor {
             workingDirectory = sessionMeta.string("cwd")?.toPathOrNull(),
             title = CodexPromptSummary.title(prompts(events)),
             userPrompts = prompts(events),
+            forkedFromSessionId = sessionMeta.string("forked_from_id")?.takeIf(::isUuid),
+            isSubagent = sessionMeta?.get("source")?.takeIf { it.isJsonObject }?.asJsonObject?.has("subagent") == true,
         )
     }
 
@@ -26,7 +29,8 @@ class CodexSessionMetadataExtractor {
             val prompt = CodexPromptSummary.userMessage(event)
                 ?: CodexPromptSummary.responseItemPrompt(event)
                 ?: return@forEach
-            if (!CodexPromptSummary.isInjectedContext(prompt) && prompt !in this) add(prompt)
+            val meaningful = CodexPromptSummary.meaningfulPrompt(prompt) ?: return@forEach
+            if (meaningful !in this) add(meaningful)
         }
     }
 

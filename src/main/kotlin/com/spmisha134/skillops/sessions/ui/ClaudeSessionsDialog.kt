@@ -169,6 +169,7 @@ class ClaudeSessionsDialog(
 
     private fun formatDetails(session: ClaudeSession): String = buildString {
         appendLine("Task: ${session.initialPrompt ?: "(No task summary recorded)"}")
+        SessionForkLabel.detail(session.resumeTarget)?.let(::appendLine)
         if (operation == SessionOperation.FORK) {
             appendLine("Source project: ${sourceProjectName(session.resumeTarget.workingDirectory)}")
             appendLine("Source working directory: ${session.resumeTarget.workingDirectory ?: "(Not recorded)"}")
@@ -226,12 +227,12 @@ class ClaudeSessionsDialog(
                 0 -> DATE_FORMAT.format(Instant.ofEpochMilli(it.lastModifiedMs).atZone(ZoneId.systemDefault()))
                 1 -> sourceProjectName(it.resumeTarget.workingDirectory)
                 2 -> it.resumeTarget.sessionId.take(8)
-                3 -> it.initialPrompt ?: "(No task summary)"
+                3 -> SessionForkLabel.prefix(it.resumeTarget) + (it.initialPrompt ?: "(No task summary)")
                 else -> it.skillNames.distinctBy(String::lowercase).joinToString().ifBlank { "No skill" }
             }
         }
         fun sessionAt(row: Int) = rows.getOrNull(row)
-        fun filter(query: String) { val q = query.trim().lowercase(); rows = if (q.isEmpty()) all else all.filter { s -> listOfNotNull(s.resumeTarget.sessionId, s.resumeTarget.workingDirectory?.toString(), s.initialPrompt, s.skillNames.joinToString()).any { it.lowercase().contains(q) } }; fireTableDataChanged() }
+        fun filter(query: String) { val q = query.trim().lowercase(); rows = if (q.isEmpty()) all else all.filter { s -> listOfNotNull(s.resumeTarget.sessionId, s.resumeTarget.continuedFromSessionId, s.resumeTarget.workingDirectory?.toString(), s.initialPrompt, s.skillNames.joinToString()).any { it.lowercase().contains(q) } }; fireTableDataChanged() }
     }
 
     companion object {

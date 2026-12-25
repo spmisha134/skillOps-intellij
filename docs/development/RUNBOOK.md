@@ -16,7 +16,7 @@ Sandbox IDE state lives under `build/idea-sandbox/`. Running `./gradlew clean` c
 ## Prepare a release
 
 1. Set the release version in [gradle.properties](../../gradle.properties) using semantic versioning.
-2. Update [CHANGELOG.md](../../CHANGELOG.md), add `docs/development/RELEASE_NOTES_<version>.md`, and update the Marketplace `changeNotes` in [build.gradle.kts](../../build.gradle.kts). Update the version and ZIP name in the [README](../../README.md). Use the [1.0.0 release notes](RELEASE_NOTES_1.0.0.md) as an example.
+2. Update [CHANGELOG.md](../../CHANGELOG.md), add `docs/development/RELEASE_NOTES_<version>.md`, and update the Marketplace `changeNotes` in [build.gradle.kts](../../build.gradle.kts). Update the version and ZIP name in the [README](../../README.md). Use the [1.0.1 release notes](RELEASE_NOTES_1.0.1.md) as an example.
 3. Build and verify the release candidate.
 
    ```bash
@@ -31,7 +31,7 @@ The [Build workflow](../../.github/workflows/build.yml) runs on pull requests an
 
 In a clean IntelliJ IDEA profile, open **Settings → Plugins → gear icon → Install Plugin from Disk…**, select the release ZIP, and restart if prompted. Open a disposable project and check these workflows with sample data.
 
-- **Create, validate, and copy skills.** Create a skill for each provider and check its `SKILL.md` and references under `.agents/skills/`, `.claude/skills/`, or `.gemini/skills/`. Check that Codex also includes `agents/openai.yaml`. Run **Validate SkillOps** on the Codex skill and use **Copy Skills** to check that conversion preserves supporting files and offers **Replace**, **Rename**, and **Skip** for a name conflict.
+- **Create, validate, and copy skills.** Create a skill for each provider and check its `SKILL.md` and references under `.agents/skills/`, `.claude/skills/`, or `.gemini/skills/`. Check that Codex also includes `agents/openai.yaml`. Run **SkillOps → Codex → Validate Skills** on the Codex skill and use **Copy Skills** to check that conversion preserves supporting files and offers **Replace**, **Rename**, and **Skip** for a name conflict.
 - **Launch sessions.** With the Codex and Claude Code CLIs installed, try **New**, **Resume**, and **Fork** under each provider's **Sessions** menu. Check the model and permission choices, command preview, and terminal working directory. Verify that an invalid recorded Claude session ID cannot launch a terminal command.
 - **Review Run Insights.** Open recorded runs for Codex, Claude, and Gemini and check that usage and activity appear. Resume a Codex or Claude run from the report and confirm the terminal opens.
 - **Review memories and agent settings.** Preview a sample memory and open its source in IntelliJ. Use **Find Action → Agent Settings & Safety** to inspect a provider's configuration. In **Safety Rules…**, preview a rule and check its scope and destination.

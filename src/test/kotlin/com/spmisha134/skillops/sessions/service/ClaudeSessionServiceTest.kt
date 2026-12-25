@@ -97,4 +97,48 @@ class ClaudeSessionServiceTest {
         assertEquals(listOf(filenameId), service.findProjectSessions(project, settings).sessions.map { it.resumeTarget.sessionId })
         assertEquals(listOf(filenameId), service.findForkableSessions(project, settings).sessions.map { it.resumeTarget.sessionId })
     }
+
+    @Test
+    fun `transcript starting with another session's messages resumes by its own id`() {
+        val project = temporaryFolder.newFolder("fork-project").toPath()
+        val claudeHome = temporaryFolder.newFolder("fork-claude").toPath()
+        val sessions = Files.createDirectories(claudeHome.resolve("projects/key"))
+        // Copied parent messages keep the parent's sessionId; the file name is the fork's own id.
+        Files.writeString(sessions.resolve("66666666-6666-4666-8666-666666666666.jsonl"), """
+            {"type":"user","sessionId":"55555555-5555-4555-8555-555555555555","cwd":"$project","message":{"content":"Plan the guest mode"}}
+            {"type":"user","sessionId":"66666666-6666-4666-8666-666666666666","cwd":"$project","message":{"content":"Now try the other approach"}}
+        """.trimIndent())
+
+        val target = ClaudeSessionService().findProjectSessions(
+            project,
+            SkillOpsInsightsSettings(claudeHomePath = claudeHome.toString()),
+        ).sessions.single().resumeTarget
+
+        assertEquals("66666666-6666-4666-8666-666666666666", target.sessionId)
+        assertEquals("55555555-5555-4555-8555-555555555555", target.continuedFromSessionId)
+        assertEquals(null, target.forkedFromSessionId)
+    }
+
+    @Test
+    fun `task ignores harness messages but keeps text sent with a reminder`() {
+        val project = temporaryFolder.newFolder("synthetic-project").toPath()
+        val claudeHome = temporaryFolder.newFolder("synthetic-claude").toPath()
+        val sessions = Files.createDirectories(claudeHome.resolve("projects/key"))
+        val id = "77777777-7777-4777-8777-777777777777"
+        Files.writeString(sessions.resolve("$id.jsonl"), """
+            {"type":"user","sessionId":"$id","cwd":"$project","message":{"content":[{"type":"text","text":"<system-reminder>internal</system-reminder>"},{"type":"text","text":"Fix the slow image upload"}]}}
+            {"type":"user","sessionId":"$id","cwd":"$project","message":{"content":"<task-notification><task-id>b1</task-id></task-notification>"}}
+            {"type":"user","sessionId":"$id","cwd":"$project","message":{"content":"[Request interrupted by user]"}}
+            {"type":"user","sessionId":"$id","cwd":"$project","isCompactSummary":true,"message":{"content":"This session is being continued from a previous conversation"}}
+            {"type":"user","sessionId":"$id","cwd":"$project","message":{"content":"<bash-input>ls</bash-input>"}}
+        """.trimIndent())
+
+        val session = ClaudeSessionService().findProjectSessions(
+            project,
+            SkillOpsInsightsSettings(claudeHomePath = claudeHome.toString()),
+        ).sessions.single()
+
+        assertEquals("Fix the slow image upload", session.initialPrompt)
+        assertEquals(null, session.resumeTarget.continuedFromSessionId)
+    }
 }

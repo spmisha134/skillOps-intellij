@@ -27,6 +27,9 @@ class CodexStreamingAccumulator(
     private var invocationCommand: String? = null
     private var sessionId: String? = null
     private var workingDirectory: Path? = null
+    private var ownSessionMetaSeen = false
+    private var forkedFromSessionId: String? = null
+    private var subagent = false
     private val userPrompts = mutableListOf<String>()
     private var searchCount = 0
     private var toolCallCount = 0
@@ -101,10 +104,16 @@ class CodexStreamingAccumulator(
             CodexPromptSummary.title(userPrompts),
             userPrompts.toList(),
             observedModelName ?: latestTokenUsage?.modelName,
+            forkedFromSessionId,
+            subagent,
         )
     }
 
     private fun updateProjectMatch(event: RawInsightEvent) {
+        // A forked rollout repeats its parent's session_meta and history after its own
+        // session_meta; those parent paths must not decide which project the fork belongs to.
+        // Without its own cwd a fork has nothing else to match on, so the copied history still counts.
+        if (ownSessionMetaSeen && (event.type == "session_meta" || (forkedFromSessionId != null && workingDirectory != null))) return
         val payload = event.payload?.getAsJsonObject("payload") ?: return
         val paths = buildList {
             payload.get("cwd")?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString?.let(::add)
@@ -131,15 +140,20 @@ class CodexStreamingAccumulator(
 
     private fun updateMetadata(event: RawInsightEvent) {
         val payload = event.payload?.getAsJsonObject("payload") ?: return
-        if (event.type == "session_meta") {
+        // The first session_meta is this rollout's own; later ones belong to a fork's parent.
+        if (event.type == "session_meta" && !ownSessionMetaSeen) {
+            ownSessionMetaSeen = true
             sessionId = string(payload, "id") ?: sessionId
             workingDirectory = string(payload, "cwd")?.toPathOrNull() ?: workingDirectory
+            forkedFromSessionId = string(payload, "forked_from_id")?.takeIf(::isUuid)
+            subagent = payload.get("source")?.takeIf { it.isJsonObject }?.asJsonObject?.has("subagent") == true
         }
         CodexPromptSummary.responseItemPrompt(event)?.let(::addHumanPrompt)
     }
 
     private fun addHumanPrompt(prompt: String) {
-        if (!CodexPromptSummary.isInjectedContext(prompt) && prompt !in userPrompts) userPrompts += prompt
+        val meaningful = CodexPromptSummary.meaningfulPrompt(prompt) ?: return
+        if (meaningful !in userPrompts) userPrompts += meaningful
     }
 
     private fun isUserAuthored(event: RawInsightEvent): Boolean {

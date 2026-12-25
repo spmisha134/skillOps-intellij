@@ -2,6 +2,21 @@
 
 # skillops-intellij Changelog
 
+## [1.0.1]
+
+### Changed
+
+- Open New Codex and Claude sessions immediately. Load Codex's cached model list in the background instead of scanning sessions first.
+- Show the full SkillOps menu on Project view right-click, matching Tools → SkillOps, instead of separate Create Skill and Validate SkillOps entries.
+- Rename Validate SkillOps to Validate Skills and move it to SkillOps → Codex.
+- Label forked Codex sessions "Fork of …" and continued Claude sessions "Continued from …". Both open as their own session.
+- Hide Codex subagent sessions from Resume and Fork.
+
+### Fixed
+
+- Resume and fork forked Codex sessions by their own ID and list them only under their own project.
+- Leave out agent-added text from session titles, prompts, and tasks: Codex turn-aborted notices, skill files, internal context, and image placeholders, and Claude system reminders, task notifications, shell output, interruption notices, and compaction summaries.
+
 ## [1.0.0]
 
 ### Added
