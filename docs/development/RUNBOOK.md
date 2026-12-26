@@ -25,7 +25,7 @@ Sandbox IDE state lives under `build/idea-sandbox/`. Running `./gradlew clean` c
 
    The ZIP is `build/distributions/skillops-intellij-<version>.zip`. Plugin Verifier checks IntelliJ IDEA Community 2024.2.5, 2024.3.7, 2025.1.7, and 2025.2.6.2 as configured in [build.gradle.kts](../../build.gradle.kts).
 
-The [Build workflow](../../.github/workflows/build.yml) runs on pull requests and pushes to `master`. It uploads the plugin ZIP and verifier reports. Use the locally built and tested ZIP for Marketplace publication.
+The [Build workflow](../../.github/workflows/build.yml) runs on pull requests and pushes to `master`. It builds the plugin ZIP, runs `check`, and uploads the ZIP. It does not run Plugin Verifier, so run `verifyPlugin` locally as shown above. Use the locally built and verified ZIP for Marketplace publication.
 
 ## Smoke-test the ZIP
 
