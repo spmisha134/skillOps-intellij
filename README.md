@@ -19,25 +19,33 @@ To try a local build, choose **Settings → Plugins → gear icon → Install Pl
 
 ## Find a command
 
-Open **Tools → SkillOps** in an IntelliJ project. The provider submenus contain these actions.
+You can open SkillOps in two ways.
+
+**From the Tools menu:** choose **Tools → SkillOps**.
+
+![Tools → SkillOps → Codex → Sessions, showing the Skills submenu next to Sessions](docs/images/skillops-tools-menu.png)
+
+**From the Project view:** right-click a folder in the Project view and choose **SkillOps**. This keeps SkillOps next to your files. If you right-click a skill, **Skills → Validate** preselects it.
+
+![Right-click → SkillOps → Claude → Sessions in the Project view, showing the Skills submenu next to Sessions](docs/images/skillops-project-view-menu.png)
+
+Both offer the same actions:
 
 | Action | Codex | Claude | Gemini |
 | --- | --- | --- | --- |
-| **Create Skill** | ✓ | ✓ | ✓ |
+| **Skills → Create, Validate** | ✓ | ✓ | ✓ |
 | **Sessions → New, Resume, Fork** | ✓ | ✓ | |
 | **Show Run Insights** | ✓ | ✓ | ✓ |
 | **Show Memory** | ✓ | ✓ | |
 | **Safety Rules…** | ✓ | ✓ | ✓ |
 
-**Copy Skills** is directly under **Tools → SkillOps**. Use IntelliJ’s **Find Action** to open **Agent Settings & Safety**, the shared configuration overview.
-
-![The SkillOps provider menu with Codex selected](docs/images/skillops-tools-menu.png)
+**Copy Skills** is directly under **SkillOps**. Use IntelliJ’s **Find Action** to open **Agent Settings & Safety**, the shared configuration overview.
 
 ## Create, validate, and copy skills
 
-1. Open the provider’s **Create Skill** action and enter a skill name and description. For Codex, you can also right-click a folder in the Project view and choose **New → Create Skill**.
+1. Open **SkillOps → <provider> → Skills → Create** and enter a skill name and description. For Codex, you can also right-click a folder in the Project view and choose **New → Create Skill**.
 2. Review the generated `SKILL.md` and its supporting references. SkillOps creates skills in `.agents/skills/` for Codex, `.claude/skills/` for Claude Code, and `.gemini/skills/` for Gemini CLI. Codex skills also include `agents/openai.yaml`.
-3. To recheck an existing Codex skill, right-click its folder in the Project view and choose **SkillOps → Codex → Validate Skills**. The right-click **SkillOps** menu matches **Tools → SkillOps**.
+3. To recheck existing skills, open **SkillOps → <provider> → Skills → Validate**. Choose the skills to check, or **Select all**, then choose **Validate**. This works for Codex, Claude Code, and Gemini CLI skills. Only Codex skills need `agents/openai.yaml`.
 
 To reuse a skill with another agent, open **Tools → SkillOps → Copy Skills**. Pick a source and target provider, select the skills, and confirm. SkillOps preserves supporting files, adjusts provider-specific metadata, and validates the converted skills. For a name conflict, choose **Replace**, **Rename**, or **Skip**.
 

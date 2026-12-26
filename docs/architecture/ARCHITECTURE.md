@@ -77,6 +77,8 @@ src/main/kotlin/com/spmisha134/skillops/
   ui/
     CreateSkillDialog.kt
     CreateSkillForm.kt
+    validation/
+      ValidateSkillsDialog.kt   # Choose which provider skills to validate
 
   presentation/
     ValidationResultPresenter.kt
@@ -486,8 +488,8 @@ Menu entry points (one `SkillOps` group, shown in both places, so they stay iden
 ```text
 Tools → SkillOps → Codex | Claude | Gemini | Copy Skills
 Project view right-click → SkillOps → (same as Tools → SkillOps)
+SkillOps → <provider> → Skills → Create, Validate
 New → Create Skill                     (Codex shortcut)
-SkillOps → Codex → Validate Skills
 ```
 
 ## 11. Error handling

@@ -41,7 +41,8 @@ intellijPlatform {
         changeNotes = """
             <ul>
                 <li>Open new Codex and Claude Code sessions immediately, without scanning past sessions first.</li>
-                <li>Right-click in the Project view to open the same SkillOps menu as Tools → SkillOps. Validate Skills is now under SkillOps → Codex.</li>
+                <li>Right-click in the Project view to open the same SkillOps menu as Tools → SkillOps. Each provider has Skills → Create, Validate.</li>
+                <li>Validate Codex, Claude Code, and Gemini CLI skills, choosing which skills to check or selecting all.</li>
                 <li>Resume and fork forked Codex sessions by their own ID. Forks are labelled "Fork of …", and Codex subagent sessions are hidden.</li>
                 <li>Session titles and tasks no longer include text added by Codex or Claude Code, such as interruption notices, skill files, and system reminders.</li>
             </ul>

@@ -126,7 +126,7 @@ Both places show the same group, so they must stay identical. When you add, remo
   - `docs/architecture/ARCHITECTURE.md`, the menu entry points
   - `docs/development/SPECS_INSIGHTS.md`, both the status table and the manual checklist
   - the smoke test in `docs/development/RUNBOOK.md`
-  - `docs/images/skillops-tools-menu.png`, if the change makes the screenshot out of date (say so if you cannot retake it)
+  - `docs/images/skillops-tools-menu.png` and `docs/images/skillops-project-view-menu.png`, if the change makes either screenshot out of date (say so if you cannot retake them)
 - Record the menu change under the next version in `CHANGELOG.md` and `docs/development/RELEASE_NOTES_<version>.md`. Update `changeNotes` in `build.gradle.kts` when that version is prepared.
 - Before finishing, search the repository for the old item name or path, leaving only historical specs and plans under `docs/specs/` and `docs/development/IMPLEMENTATION_PLAN.md`. Then check both `Tools → SkillOps` and the right-click `SkillOps` menu in `./gradlew runIde`, or say that this manual check is still needed.
 

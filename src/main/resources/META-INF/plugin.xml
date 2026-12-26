@@ -59,6 +59,17 @@
         <group id="com.spmisha134.skillops.ClaudeSessionsGroup" text="Sessions" popup="true">
             <add-to-group group-id="com.spmisha134.skillops.ClaudeGroup" anchor="last"/>
         </group>
+        <!-- Skills → Create, Validate under each provider, like Sessions → New, Resume, Fork. -->
+        <group id="com.spmisha134.skillops.CodexSkillsGroup" text="Skills" popup="true">
+            <add-to-group group-id="com.spmisha134.skillops.CodexGroup"
+                          anchor="after"
+                          relative-to-action="com.spmisha134.skillops.CodexSessionsGroup"/>
+        </group>
+        <group id="com.spmisha134.skillops.ClaudeSkillsGroup" text="Skills" popup="true">
+            <add-to-group group-id="com.spmisha134.skillops.ClaudeGroup"
+                          anchor="after"
+                          relative-to-action="com.spmisha134.skillops.ClaudeSessionsGroup"/>
+        </group>
         <group id="com.spmisha134.skillops.GeminiGroup" text="Gemini" popup="true">
             <add-to-group group-id="com.spmisha134.skillops.ToolsGroup" anchor="last"/>
         </group>
@@ -68,6 +79,11 @@
                 description="Review and add Gemini safety rules.">
             <add-to-group group-id="com.spmisha134.skillops.GeminiGroup" anchor="last"/>
         </action>
+        <group id="com.spmisha134.skillops.GeminiSkillsGroup" text="Skills" popup="true">
+            <add-to-group group-id="com.spmisha134.skillops.GeminiGroup"
+                          anchor="after"
+                          relative-to-action="com.spmisha134.skillops.GeminiSafetyRules"/>
+        </group>
         <action id="com.spmisha134.skillops.AgentConfiguration"
                 class="com.spmisha134.skillops.actions.AgentConfigurationAction"
                 text="Agent Settings &amp; Safety"
@@ -85,31 +101,50 @@
                 text="Create Skill"
                 description="Create a new Codex skill under .agents/skills."
                 icon="com.spmisha134.skillops.ui.icons.SkillOpsIcons.ACTION">
+            <!-- Codex shortcut in New; the SkillOps menus use Skills → Create. -->
             <add-to-group group-id="NewGroup" anchor="last"/>
-            <add-to-group group-id="com.spmisha134.skillops.CodexGroup" anchor="last"/>
+        </action>
+        <action id="com.spmisha134.skillops.CreateCodexSkill"
+                class="com.spmisha134.skillops.actions.CreateCodexSkillAction"
+                text="Create"
+                description="Create a Codex skill under .agents/skills."
+                icon="com.spmisha134.skillops.ui.icons.SkillOpsIcons.ACTION">
+            <add-to-group group-id="com.spmisha134.skillops.CodexSkillsGroup" anchor="first"/>
         </action>
         <action id="com.spmisha134.skillops.CreateClaudeSkill"
                 class="com.spmisha134.skillops.actions.CreateClaudeSkillAction"
-                text="Create Skill"
+                text="Create"
                 description="Create a Claude Code skill under .claude/skills."
                 icon="com.spmisha134.skillops.ui.icons.SkillOpsIcons.ACTION">
-            <add-to-group group-id="com.spmisha134.skillops.ClaudeGroup" anchor="last"/>
+            <add-to-group group-id="com.spmisha134.skillops.ClaudeSkillsGroup" anchor="first"/>
         </action>
         <action id="com.spmisha134.skillops.CreateGeminiSkill"
                 class="com.spmisha134.skillops.actions.CreateGeminiSkillAction"
-                text="Create Skill"
+                text="Create"
                 description="Create a Gemini CLI skill under .gemini/skills."
                 icon="com.spmisha134.skillops.ui.icons.SkillOpsIcons.ACTION">
-            <add-to-group group-id="com.spmisha134.skillops.GeminiGroup" anchor="last"/>
+            <add-to-group group-id="com.spmisha134.skillops.GeminiSkillsGroup" anchor="first"/>
         </action>
         <action id="com.spmisha134.skillops.ValidateSkillOps"
                 class="com.spmisha134.skillops.actions.ValidateSkillAction"
-                text="Validate Skills"
-                description="Validate the selected Codex skill folder, or every skill under .agents/skills."
+                text="Validate"
+                description="Choose Codex skills under .agents/skills to validate."
                 icon="com.spmisha134.skillops.ui.icons.SkillOpsIcons.ACTION">
-            <add-to-group group-id="com.spmisha134.skillops.CodexGroup"
-                          anchor="after"
-                          relative-to-action="com.spmisha134.skillops.NewSkillOps"/>
+            <add-to-group group-id="com.spmisha134.skillops.CodexSkillsGroup" anchor="last"/>
+        </action>
+        <action id="com.spmisha134.skillops.ValidateClaudeSkills"
+                class="com.spmisha134.skillops.actions.ValidateClaudeSkillsAction"
+                text="Validate"
+                description="Choose Claude Code skills under .claude/skills to validate."
+                icon="com.spmisha134.skillops.ui.icons.SkillOpsIcons.ACTION">
+            <add-to-group group-id="com.spmisha134.skillops.ClaudeSkillsGroup" anchor="last"/>
+        </action>
+        <action id="com.spmisha134.skillops.ValidateGeminiSkills"
+                class="com.spmisha134.skillops.actions.ValidateGeminiSkillsAction"
+                text="Validate"
+                description="Choose Gemini CLI skills under .gemini/skills to validate."
+                icon="com.spmisha134.skillops.ui.icons.SkillOpsIcons.ACTION">
+            <add-to-group group-id="com.spmisha134.skillops.GeminiSkillsGroup" anchor="last"/>
         </action>
         <action id="com.spmisha134.skillops.ShowRunInsights"
                 class="com.spmisha134.skillops.actions.ShowRunInsightsAction"

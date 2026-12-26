@@ -8,7 +8,9 @@
 
 - Open New Codex and Claude sessions immediately. Load Codex's cached model list in the background instead of scanning sessions first.
 - Show the full SkillOps menu on Project view right-click, matching Tools → SkillOps, instead of separate Create Skill and Validate SkillOps entries.
-- Rename Validate SkillOps to Validate Skills and move it to SkillOps → Codex.
+- Group skill actions under Skills → Create, Validate in each provider's submenu.
+- Validate lets you choose skills, with Select all, instead of guessing from the selected folder; a right-clicked skill is preselected.
+- Validate Claude Code and Gemini CLI skills as well as Codex skills, from Validate and after Create.
 - Label forked Codex sessions "Fork of …" and continued Claude sessions "Continued from …". Both open as their own session.
 - Hide Codex subagent sessions from Resume and Fork.
 

@@ -1,12 +1,14 @@
 # SkillOps 1.0.1
 
-SkillOps 1.0.1 opens new sessions faster, fixes forked sessions in Resume and Fork, cleans up session descriptions, and makes the right-click SkillOps menu match the Tools menu.
+SkillOps 1.0.1 opens new sessions faster, fixes forked sessions in Resume and Fork, cleans up session descriptions, adds skill validation for every provider, and makes the right-click SkillOps menu match the Tools menu.
 
 ### Changed
 
 - Open **New** Codex and Claude Code sessions immediately. Claude no longer scans every past session first. Codex loads its cached model list in the background and keeps the built-in models until it is ready.
 - Show the full **SkillOps** menu when you right-click in the Project view, matching **Tools → SkillOps**. This replaces the separate **Create Skill** and **Validate SkillOps** entries.
-- Rename **Validate SkillOps** to **Validate Skills** and move it to **SkillOps → Codex**, next to **Create Skill**. **New → Create Skill** is unchanged.
+- Group skill actions under **Skills → Create, Validate** in each provider's submenu, like **Sessions**. **New → Create Skill** is unchanged.
+- **Validate** now lets you choose which skills to check, with **Select all**, instead of guessing from the selected folder. A skill you right-click is preselected.
+- Validate Claude Code and Gemini CLI skills, not only Codex skills, both from **Validate** and right after **Create**. Only Codex skills need `agents/openai.yaml`.
 - Label forked Codex sessions **Fork of …**. Label a Claude Code session that starts with another session's messages **Continued from …**. Both open as their own session.
 - Hide Codex subagent sessions from Resume and Fork. Open their parent session instead.
 

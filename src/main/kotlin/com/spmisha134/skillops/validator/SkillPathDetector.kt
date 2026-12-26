@@ -1,55 +1,30 @@
 package com.spmisha134.skillops.validator
 
+import com.spmisha134.skillops.model.skill.SkillPlatform
 import com.spmisha134.skillops.model.validation.SkillValidationPaths
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.name
 
+/** Finds a provider's skill folders in a project, for the user to choose from. */
 class SkillPathDetector {
-    fun skillDirectoriesToValidate(
-        projectRoot: Path,
-        selectedDirectory: Path,
-    ): List<Path> {
-        val skillsRoot = projectRoot
-            .resolve(SkillValidationPaths.AGENTS_DIRECTORY)
-            .resolve(SkillValidationPaths.SKILLS_DIRECTORY)
-            .normalize()
+    fun skillsRoot(projectRoot: Path, platform: SkillPlatform): Path =
+        projectRoot.resolve(platform.projectDirectory).resolve(SkillValidationPaths.SKILLS_DIRECTORY).normalize()
 
-        val selected = selectedDirectory.normalize()
-
-        return when {
-            selected.isSkillDirectoryUnder(skillsRoot) ->
-                listOf(selected)
-
-            selected == skillsRoot && Files.isDirectory(skillsRoot) ->
-                skillsRoot.childDirectories()
-
-            selected.containsSkillsRoot() ->
-                selected.resolve(SkillValidationPaths.AGENTS_DIRECTORY)
-                    .resolve(SkillValidationPaths.SKILLS_DIRECTORY)
-                    .childDirectories()
-
-            else ->
-                emptyList()
+    /** Every skill folder under the provider's skills directory, sorted by name. */
+    fun skillDirectories(projectRoot: Path, platform: SkillPlatform): List<Path> {
+        val root = skillsRoot(projectRoot, platform)
+        if (!Files.isDirectory(root)) return emptyList()
+        return Files.list(root).use { stream ->
+            stream.filter(Files::isDirectory).sorted(compareBy(Path::name)).toList()
         }
     }
 
-    private fun Path.isSkillDirectoryUnder(skillsRoot: Path): Boolean =
-        Files.isDirectory(this) && parent == skillsRoot
-
-    private fun Path.containsSkillsRoot(): Boolean =
-        Files.isDirectory(resolve(SkillValidationPaths.AGENTS_DIRECTORY).resolve(SkillValidationPaths.SKILLS_DIRECTORY))
-
-    private fun Path.childDirectories(): List<Path> {
-        if (!Files.isDirectory(this)) {
-            return emptyList()
-        }
-
-        return Files.list(this).use { stream ->
-            stream
-                .filter(Files::isDirectory)
-                .sorted(compareBy(Path::name))
-                .toList()
-        }
+    /** The skill folder that [selected] is, or is inside of; null when it is not in one. */
+    fun enclosingSkill(projectRoot: Path, platform: SkillPlatform, selected: Path?): Path? {
+        val root = skillsRoot(projectRoot, platform)
+        var current = selected?.normalize() ?: return null
+        while (current.parent != null && current.parent != root) current = current.parent
+        return current.takeIf { it.parent == root && Files.isDirectory(it) }
     }
 }

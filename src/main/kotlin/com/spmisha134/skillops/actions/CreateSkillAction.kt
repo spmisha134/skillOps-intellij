@@ -71,27 +71,19 @@ open class CreateSkillAction(
                     val result = generator.generate(request)
                     refresh(result.skillDirectoryPath)
                     indicator.checkCanceled()
-                    val validation = if (platform == SkillPlatform.CODEX) {
-                        indicator.text = "Validating generated skill…"
-                        validator.validate(
-                            SkillValidationContext(
-                                projectBasePath = projectRoot,
-                                skillDirectoryPath = Path.of(result.skillDirectoryPath),
-                            )
+                    indicator.text = "Validating generated skill…"
+                    val validation = validator.validate(
+                        SkillValidationContext(
+                            projectBasePath = projectRoot,
+                            skillDirectoryPath = Path.of(result.skillDirectoryPath),
+                            platform = platform,
                         )
-                    } else {
-                        null
-                    }
+                    )
                     outcome = CreateSkillOutcome(validation)
                 }
 
                 override fun onSuccess() {
-                    val validation = outcome.validation
-                    if (validation != null) {
-                        ValidationResultPresenter.showCreationValidationResult(project, validation)
-                    } else {
-                        NotificationPresenter.showInfo(project, "${platform.displayName} skill created successfully.")
-                    }
+                    ValidationResultPresenter.showCreationValidationResult(project, platform, outcome.validation)
                 }
 
                 override fun onThrowable(error: Throwable) {
@@ -102,7 +94,7 @@ open class CreateSkillAction(
     }
 
     private data class CreateSkillOutcome(
-        val validation: SkillValidationResult?,
+        val validation: SkillValidationResult,
     )
 
     private fun selectedDirectory(event: AnActionEvent): Path? =
@@ -121,6 +113,8 @@ open class CreateSkillAction(
         NotificationPresenter.showError(this, "Could not create skill: $message")
     }
 }
+
+class CreateCodexSkillAction : CreateSkillAction(SkillPlatform.CODEX)
 
 class CreateClaudeSkillAction : CreateSkillAction(SkillPlatform.CLAUDE)
 

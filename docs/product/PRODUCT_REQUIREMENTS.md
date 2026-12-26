@@ -211,16 +211,23 @@ The action must not run when there is no open project.
 
 ### 7.2 Validate skill action
 
-The plugin must add a validation action under the `SkillOps` menu, which appears both in `Tools` and in the project-view context menu:
+Each provider has a `Skills` submenu under the `SkillOps` menu, which appears both in `Tools` and in the project-view context menu:
 
 ```text
-SkillOps → Codex → Validate Skills
+SkillOps → Codex  → Skills → Create, Validate
+SkillOps → Claude → Skills → Create, Validate
+SkillOps → Gemini → Skills → Create, Validate
 ```
 
-The action must be available when the selected folder is either:
+`Validate` must not guess what to validate from the selection. It must:
 
-- a skill folder under `.agents/skills/`
-- a project folder containing `.agents/skills/`
+- list every skill folder under the provider's skills directory (`.agents/skills/`, `.claude/skills/`, or `.gemini/skills/`)
+- let the user choose skills, with `Select all` and `Clear`
+- preselect a skill only when the user right-clicked that skill or a file inside it
+- run only after the user confirms at least one skill
+- tell the user how to create a skill when the provider has none
+
+Validation applies the same rules to every provider, except that only Codex skills require `agents/openai.yaml`, and each skill must be under its own provider's skills directory.
 
 ### 7.3 Skill creation dialog
 
@@ -402,13 +409,13 @@ The plugin must add an IntelliJ Tools-menu submenu:
 ```text
 SkillOps
 ├── Codex
-│   ├── Create Skill
+│   ├── Skills → Create, Validate
 │   └── Show Run Insights
 ├── Claude
-│   ├── Create Skill
+│   ├── Skills → Create, Validate
 │   └── Show Run Insights
 ├── Gemini
-│   ├── Create Skill
+│   ├── Skills → Create, Validate
 │   └── Show Run Insights
 ```
 
@@ -499,7 +506,7 @@ The first complete version is done when:
 
 - `./gradlew runIde` starts the sandbox IDE
 - `SkillOps` appears in the project-view New menu
-- `SkillOps → Codex → Validate Skills` appears for skill folders
+- `SkillOps → <provider> → Skills → Validate` lists the provider's skills for the user to choose
 - a skill is generated under `.agents/skills/<skill-name>/`
 - `SKILL.md` is generated and small
 - required reference files are generated

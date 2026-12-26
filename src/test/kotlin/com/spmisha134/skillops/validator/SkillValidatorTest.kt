@@ -3,6 +3,7 @@ package com.spmisha134.skillops.validator
 import com.spmisha134.skillops.generator.SkillGenerator
 import com.spmisha134.skillops.generator.testDefinition
 import com.spmisha134.skillops.model.generation.SkillGenerationRequest
+import com.spmisha134.skillops.model.skill.SkillPlatform
 import com.spmisha134.skillops.model.validation.SkillValidationContext
 import com.spmisha134.skillops.model.validation.SkillValidationSeverity
 import org.junit.Assert.assertFalse
@@ -27,6 +28,29 @@ class SkillValidatorTest {
 
         assertFalse(result.hasErrors)
         assertFalse(result.hasWarnings)
+    }
+
+    @Test
+    fun `generated Claude and Gemini skills validate without openai yaml`() {
+        listOf(SkillPlatform.CLAUDE, SkillPlatform.GEMINI).forEach { platform ->
+            val projectRoot = temporaryFolder.newFolder("project-${platform.name}").toPath()
+            val skillDirectory = generateSkill(projectRoot, platform)
+
+            val result = SkillValidator().validate(SkillValidationContext(projectRoot, skillDirectory, platform))
+
+            assertFalse("$platform: ${result.issues}", result.hasErrors)
+            assertFalse("$platform: ${result.issues}", result.hasWarnings)
+        }
+    }
+
+    @Test
+    fun `skill outside the provider's skills folder is an error`() {
+        val projectRoot = temporaryFolder.newFolder("project").toPath()
+        val codexSkill = generateSkill(projectRoot)
+
+        val result = SkillValidator().validate(SkillValidationContext(projectRoot, codexSkill, SkillPlatform.CLAUDE))
+
+        assertTrue(result.issues.any { it.message == "Skill folder must be under .claude/skills/." })
     }
 
     @Test
@@ -139,12 +163,13 @@ class SkillValidatorTest {
         assertTrue(result.issues.any { it.severity == SkillValidationSeverity.ERROR && it.message.contains(".agents/skills") })
     }
 
-    private fun generateSkill(projectRoot: Path): Path {
+    private fun generateSkill(projectRoot: Path, platform: SkillPlatform = SkillPlatform.CODEX): Path {
         val result = SkillGenerator().generate(
             SkillGenerationRequest(
                 projectBasePath = projectRoot.toString(),
                 selectedDirectoryPath = projectRoot.toString(),
-                skillDefinition = testDefinition()
+                skillDefinition = testDefinition(),
+                platform = platform,
             )
         )
         return Path.of(result.skillDirectoryPath)
