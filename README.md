@@ -139,7 +139,7 @@ Use JDK 21 and the included Gradle wrapper. Import the repository as a Gradle pr
 ./gradlew check buildPlugin verifyPlugin
 ```
 
-The current development version is `1.0.1`. The local package is `build/distributions/skillops-intellij-1.0.1.zip`. For an interactive smoke test, run `./gradlew runIde` on the development target or `./gradlew runIdeOldest` on IntelliJ IDEA 2024.2.5. Verify the provider menu paths in a disposable project, including a session terminal launch, a memory preview, and a safety rule review.
+The current development version is `1.1.0`. The local package is `build/distributions/skillops-intellij-1.1.0.zip`. For an interactive smoke test, run `./gradlew runIde` on the development target or `./gradlew runIdeOldest` on IntelliJ IDEA 2024.2.5. Verify the provider menu paths in a disposable project, including a session terminal launch, a memory preview, and a safety rule review.
 
 Release and publishing steps are in the [development runbook](docs/development/RUNBOOK.md). For contributions, see the [contribution guide](CONTRIBUTING.md), [agent guide](AGENTS.md), [product requirements](docs/product/PRODUCT_REQUIREMENTS.md), and [architecture](docs/architecture/ARCHITECTURE.md).
 

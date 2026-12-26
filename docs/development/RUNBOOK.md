@@ -16,7 +16,7 @@ Sandbox IDE state lives under `build/idea-sandbox/`. Running `./gradlew clean` c
 ## Prepare a release
 
 1. Set the release version in [gradle.properties](../../gradle.properties) using semantic versioning.
-2. Update [CHANGELOG.md](../../CHANGELOG.md), add `docs/development/RELEASE_NOTES_<version>.md`, and update the Marketplace `changeNotes` in [build.gradle.kts](../../build.gradle.kts). Update the version and ZIP name in the [README](../../README.md). Use the [1.0.1 release notes](RELEASE_NOTES_1.0.1.md) as an example.
+2. Update [CHANGELOG.md](../../CHANGELOG.md), add `docs/development/RELEASE_NOTES_<version>.md`, and update the Marketplace `changeNotes` in [build.gradle.kts](../../build.gradle.kts). Update the version and ZIP name in the [README](../../README.md). Use the [1.1.0 release notes](RELEASE_NOTES_1.1.0.md) as an example.
 3. Build and verify the release candidate.
 
    ```bash

@@ -1,6 +1,6 @@
-# SkillOps 1.0.1
+# SkillOps 1.1.0
 
-SkillOps 1.0.1 opens new sessions faster, fixes forked sessions in Resume and Fork, cleans up session descriptions, adds skill validation for every provider, and makes the right-click SkillOps menu match the Tools menu.
+SkillOps 1.1.0 opens new sessions faster, fixes forked sessions in Resume and Fork, cleans up session descriptions, adds skill validation for every provider, and makes the right-click SkillOps menu match the Tools menu.
 
 ### Changed
 
